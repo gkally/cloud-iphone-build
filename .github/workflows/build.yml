@@ -2,26 +2,21 @@ name: Build iOS Simulator App
 on: [push, workflow_dispatch]
 jobs:
   build:
-    runs-on: macos-14
+    runs-on: macos-13
     steps:
       - uses: actions/checkout@v4
-      - name: Compile iOS Simulator binary
+      - name: Compile
         run: |
           mkdir -p Hello.app
           cp Info.plist Hello.app/Info.plist
           SDK=$(xcrun --sdk iphonesimulator --show-sdk-path)
-          xcrun --sdk iphonesimulator clang -arch arm64 -mios-simulator-version-min=14.0 \
-            -isysroot "$SDK" \
-            -F "$SDK/System/Library/Frameworks" \
-            -framework UIKit -framework Foundation \
-            main.m -o Hello.app/Hello
+          xcrun --sdk iphonesimulator clang -arch x86_64 -mios-simulator-version-min=14.0 -isysroot "$SDK" -framework UIKit -framework Foundation main.m -o Hello.app/Hello
           chmod +x Hello.app/Hello
           file Hello.app/Hello
           ls -lh Hello.app/
-      - name: Zip Hello.app
+      - name: Zip
         run: zip -r Hello.app.zip Hello.app
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: ios-app-zip
           path: Hello.app.zip
